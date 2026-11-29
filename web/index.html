@@ -10,10 +10,10 @@
     >
 
     <title>Fluffy Fox Status</title>
-    <link rel="icon" type="image/x-icon" href="./vixens.ico?v=0.4.0">
+    <link rel="icon" type="image/png" href="./bg/FluffyFox%20Status.png?v=0.4.1-brand1">
 
-    <link rel="stylesheet" href="./addon.css?v=0.4.0-clarity1">
-    <script src="./dune-addon-bridge.js?v=0.4.0-bridge2"></script>
+    <link rel="stylesheet" href="./addon.css?v=0.4.1-brand1">
+    <script src="./dune-addon-bridge.js?v=0.4.1-bridge2"></script>
     <script>
         window.FluffyFoxStatusSettings = {
             async get(key) {
@@ -44,15 +44,9 @@
 
     <header>
 
-        <div class="fox">
-            <img src="./vixens.ico?v=0.4.0" alt="Fluffy Fox icon">
-        </div>
+        <img class="brand-logo" src="./bg/FluffyFox%20Status.png?v=0.4.1-brand1" alt="Fluffy Fox Status">
 
         <div class="header-content">
-
-            <h1>
-                Fluffy Fox Status
-            </h1>
 
             <p>
                 Dune Server Hardware Monitor
@@ -1245,7 +1239,7 @@
     <footer>
 
         <span>
-            <img class="footer-fox-icon" src="./vixens.ico?v=0.4.0" alt=""> Fluffy Fox Status
+            Fluffy Fox Status
         </span>
 		
 		<span>
@@ -1255,7 +1249,7 @@
 		</span>
 
         <span>
-            Dune Addon • v0.4.0
+            Dune Addon • v0.4.1
         </span>
 
     </footer>
@@ -1602,13 +1596,13 @@
 
 
         const backgroundPath =
-            BACKGROUND_FOLDER +
-            filename;
+            window.FluffyFoxBackgrounds?.[filename] ||
+            BACKGROUND_FOLDER + filename + "?v=0.4.1";
 
 
         document.body.style.setProperty(
             "--fox-background-image",
-            `url("${backgroundPath}?v=0.4.0")`
+            `url("${backgroundPath}")`
         );
 
 
@@ -1908,7 +1902,7 @@
      ========================================================= -->
 
 <script
-    src="./addon.js?v=0.4.0-clarity1"
+    src="./addon.js?v=0.4.1-clarity1"
 ></script>
 
 

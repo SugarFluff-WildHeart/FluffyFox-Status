@@ -1662,6 +1662,14 @@ button:disabled
     object-fit: contain;
 }
 
+.brand-logo {
+    display: block;
+    flex: 0 0 auto;
+    width: min(220px, 36vw);
+    height: auto;
+    object-fit: contain;
+}
+
 
 .footer-fox-icon {
     width: 14px;
