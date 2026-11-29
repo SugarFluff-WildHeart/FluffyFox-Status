@@ -59,11 +59,35 @@ html = html.replace(/\b(src|href)\s*=\s*(["'])([^"']+)\2/gi, (attribute, name, q
   return `${name}=${quote}data:${mime};base64,${data}${quote}`;
 });
 
-const defaultBackground = html.match(/\bconst\s+DEFAULT_BACKGROUND\s*=\s*["']([^"']+)["']/);
-if (defaultBackground) {
-  const backgroundPath = resolveLocalAsset(`./bg/${defaultBackground[1]}`);
-  const backgroundData = fs.readFileSync(backgroundPath).toString("base64");
-  const backgroundMap = `<script>window.FluffyFoxBackgrounds = Object.freeze({${JSON.stringify(defaultBackground[1])}:"data:image/png;base64,${backgroundData}"});</script>`;
+const backgroundList = html.match(/\bconst\s+BACKGROUNDS\s*=\s*\[([\s\S]*?)\]/);
+if (backgroundList) {
+  const filenames = [...backgroundList[1].matchAll(/["']([^"']+\.(?:png|jpe?g|webp|gif|avif))["']/gi)]
+    .map((match) => match[1]);
+  if (!filenames.length) throw new Error("The background picker has no embeddable image files.");
+
+  const backgrounds = {};
+  for (const filename of filenames) {
+    const imagePath = resolveLocalAsset(`./bg/${filename}`);
+    if (!imagePath) throw new Error(`Cannot embed background: ${filename}`);
+    const extension = path.extname(imagePath).toLowerCase();
+    const mime = {
+      ".png": "image/png",
+      ".jpg": "image/jpeg",
+      ".jpeg": "image/jpeg",
+      ".webp": "image/webp",
+      ".gif": "image/gif",
+      ".avif": "image/avif",
+    }[extension];
+    if (!mime) throw new Error(`Unsupported background format: ${filename}`);
+    backgrounds[filename] = `data:${mime};base64,${fs.readFileSync(imagePath).toString("base64")}`;
+  }
+
+  const defaultBackground = html.match(/\bconst\s+DEFAULT_BACKGROUND\s*=\s*["']([^"']+)["']/);
+  if (!defaultBackground || !Object.hasOwn(backgrounds, defaultBackground[1])) {
+    throw new Error("The default background must be included in the selectable background list.");
+  }
+
+  const backgroundMap = `<script>window.FluffyFoxBackgrounds = Object.freeze(${JSON.stringify(backgrounds)});</script>`;
   html = html.replace(/<\/head\s*>/i, `${backgroundMap}\n</head>`);
 }
 
