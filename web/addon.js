@@ -46,6 +46,27 @@
         document.querySelector(selector);
 
 
+    function nullableNumber(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+
+            return null;
+
+        }
+
+        const number = Number(value);
+
+        return Number.isFinite(number)
+            ? number
+            : null;
+
+    }
+
+
     /*
      * =========================================================
      * DOM REFERENCES
@@ -895,7 +916,7 @@
         }
 
         const temperature =
-            Number(
+            nullableNumber(
                 sensor.temperature ??
                 sensor.temp ??
                 sensor.value ??
@@ -903,7 +924,7 @@
             );
 
         if (
-            !Number.isFinite(temperature)
+            temperature === null
         ) {
 
             return null;
@@ -1054,25 +1075,13 @@
                 ...cpu,
 
                 usage_percent:
-                    Number.isFinite(
-                        Number(cpu.usage_percent)
-                    )
-                        ? Number(cpu.usage_percent)
-                        : null,
+                    nullableNumber(cpu.usage_percent),
 
                 logical_threads:
-                    Number.isFinite(
-                        Number(cpu.logical_threads)
-                    )
-                        ? Number(cpu.logical_threads)
-                        : null,
+                    nullableNumber(cpu.logical_threads),
 
                 physical_cores:
-                    Number.isFinite(
-                        Number(cpu.physical_cores)
-                    )
-                        ? Number(cpu.physical_cores)
-                        : null
+                    nullableNumber(cpu.physical_cores)
             };
 
         }
@@ -1803,15 +1812,15 @@
 
 
         const usage =
-            Number(cpu.usage_percent);
+            nullableNumber(cpu.usage_percent);
 
 
         const logicalThreads =
-            Number(cpu.logical_threads);
+            nullableNumber(cpu.logical_threads);
 
 
         const physicalCores =
-            Number(cpu.physical_cores);
+            nullableNumber(cpu.physical_cores);
 
 
         const primary =
@@ -2568,7 +2577,7 @@
     function renderSystem(data) {
 
         const usage =
-            data.cpu && Number(data.cpu.usage_percent);
+            nullableNumber(data.cpu?.usage_percent);
 
         if (cpuUsageStatus) {
             cpuUsageStatus.textContent =

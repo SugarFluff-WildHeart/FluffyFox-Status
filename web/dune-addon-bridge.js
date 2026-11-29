@@ -71,6 +71,16 @@
         payload = {}
     ) {
 
+        if (window.parent === window) {
+
+            return Promise.reject(
+                new Error(
+                    "Open this addon inside Dune Docker Console."
+                )
+            );
+
+        }
+
         if (
             typeof action !== "string" ||
             action.trim() === ""
@@ -119,38 +129,32 @@
                     );
 
 
-                pendingRequests.set(
-                    requestId,
-                    {
-                        resolve,
-                        reject,
-                        timeoutId
-                    }
-                );
+                pendingRequests.set(requestId, {
+                    resolve,
+                    reject,
+                    timeoutId
+                });
 
+                try {
 
-                window.parent.postMessage(
-                    {
-
-                        type:
-                            "dune-addon-request",
-
-                        addonId:
+                    window.parent.postMessage(
+                        {
+                            type: "dune-addon-request",
                             addonId,
-
-                        requestId:
                             requestId,
-
-                        action:
                             action,
-
-                        payload:
                             payload
+                        },
+                        window.location.origin
+                    );
 
-                    },
+                } catch (error) {
 
-                    window.location.origin
-                );
+                    pendingRequests.delete(requestId);
+                    window.clearTimeout(timeoutId);
+                    reject(error);
+
+                }
             }
         );
     }
@@ -165,6 +169,10 @@
     window.addEventListener(
         "message",
         event => {
+
+            if (event.source !== window.parent) {
+                return;
+            }
 
             /*
              * Only accept messages from the same
@@ -186,6 +194,14 @@
             if (
                 message.type !==
                 "dune-addon-response"
+            ) {
+                return;
+            }
+
+
+            if (
+                typeof message.requestId !== "string" ||
+                typeof message.ok !== "boolean"
             ) {
                 return;
             }
