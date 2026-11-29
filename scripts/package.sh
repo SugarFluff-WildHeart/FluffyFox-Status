@@ -30,6 +30,10 @@ trap 'rm -rf "$STAGING_DIR"' EXIT
 cp addon.json "$STAGING_DIR/addon.json"
 cp -R web "$STAGING_DIR/web"
 node scripts/bundle-addon.js "$STAGING_DIR/web/index.html" "$STAGING_DIR/web"
+# Every selectable background and the logo are data URIs in the bundled page.
+# Keep the originals in the source repo, but avoid duplicating large PNGs in the ZIP.
+rm -f "$STAGING_DIR"/web/bg/*
+rmdir "$STAGING_DIR/web/bg"
 
 rm -f "$ROOT_DIR/dist/${PACKAGE_NAME}" "$ROOT_DIR/dist/${PACKAGE_NAME}.sha256"
 (cd "$STAGING_DIR" && zip -r "$ROOT_DIR/dist/${PACKAGE_NAME}" addon.json web -x "*.DS_Store" >/dev/null)
