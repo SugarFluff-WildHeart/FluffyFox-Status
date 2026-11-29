@@ -10,9 +10,28 @@
     >
 
     <title>Fluffy Fox Status</title>
-    <link rel="icon" type="image/x-icon" href="./vixens.ico">
+    <link rel="icon" type="image/x-icon" href="./vixens.ico?v=0.3.8">
 
-    <link rel="stylesheet" href="./addon.css?v=0.3.7-clarity1">
+    <link rel="stylesheet" href="./addon.css?v=0.3.8-clarity1">
+    <script src="./dune-addon-bridge.js?v=0.3.8-bridge2"></script>
+    <script>
+        window.FluffyFoxStatusSettings = {
+            async get(key) {
+                if (!window.DuneAddon?.request || window.parent === window) return null;
+                try {
+                    const entry = await window.DuneAddon.request("addon.storage.get", { key });
+                    return entry?.value ?? null;
+                } catch (error) {
+                    console.warn("Could not load addon settings:", error);
+                    return null;
+                }
+            },
+            async put(key, value) {
+                if (!window.DuneAddon?.request || window.parent === window) return;
+                await window.DuneAddon.request("addon.storage.put", { key, value });
+            }
+        };
+    </script>
 </head>
 
 <body>
@@ -26,7 +45,7 @@
     <header>
 
         <div class="fox">
-            <img src="./vixens.ico" alt="Fluffy Fox icon">
+            <img src="./vixens.ico?v=0.3.8" alt="Fluffy Fox icon">
         </div>
 
         <div class="header-content">
@@ -1226,7 +1245,7 @@
     <footer>
 
         <span>
-            <img class="footer-fox-icon" src="./vixens.ico" alt=""> Fluffy Fox Status
+            <img class="footer-fox-icon" src="./vixens.ico?v=0.3.8" alt=""> Fluffy Fox Status
         </span>
 		
 		<span>
@@ -1236,7 +1255,7 @@
 		</span>
 
         <span>
-            Dune Addon • v0.3.7
+            Dune Addon • v0.3.8
         </span>
 
     </footer>
@@ -1260,7 +1279,7 @@
     const opacityValue = document.getElementById("appearance-opacity-value");
     if (!blur || !opacity || !text) return;
 
-    const STORAGE_KEY = "fluffy-fox-status-appearance";
+    const STORAGE_KEY = "appearance";
     const textThemes = {
         light: ["#f4f5f7", "#e3e6eb", "#c9cdd4"],
         warm: ["#ffd06a", "#ffdf91", "#e6b965"],
@@ -1294,8 +1313,10 @@
         root.style.setProperty("--fox-bar-color", bars.value);
         blurValue.textContent = blurPx;
         opacityValue.textContent = `${Math.round(alpha * 100)}%`;
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    }
+
+    function saveAppearance() {
+        window.FluffyFoxStatusSettings.put(STORAGE_KEY, {
                 blur: blur.value,
                 opacity: opacity.value,
                 text: text.value,
@@ -1303,12 +1324,10 @@
                 warning: warning.value,
                 critical: critical.value,
                 bars: bars.value
-            }));
-        } catch (error) { /* appearance still applies for this session */ }
+            }).catch(error => console.warn("Could not save appearance settings:", error));
     }
 
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    function applySavedAppearance(saved) {
         if (saved && Number.isFinite(Number(saved.blur))) blur.value = String(Math.max(0, Math.min(16, Number(saved.blur))));
         if (saved && Number.isFinite(Number(saved.opacity))) opacity.value = String(Math.max(15, Math.min(85, Number(saved.opacity))));
         if (saved && textThemes[saved.text]) text.value = saved.text;
@@ -1316,11 +1335,12 @@
         if (saved && /^#[0-9a-f]{6}$/i.test(saved.warning)) warning.value = saved.warning;
         if (saved && /^#[0-9a-f]{6}$/i.test(saved.critical)) critical.value = saved.critical;
         if (saved && /^#[0-9a-f]{6}$/i.test(saved.bars)) bars.value = saved.bars;
-    } catch (error) { /* use defaults */ }
+    }
 
     [blur, opacity, text, normal, warning, critical, bars].forEach(control => control.addEventListener("input", applyAppearance));
-    [blur, opacity, text, normal, warning, critical, bars].forEach(control => control.addEventListener("change", applyAppearance));
+    [blur, opacity, text, normal, warning, critical, bars].forEach(control => control.addEventListener("change", saveAppearance));
     applyAppearance();
+    window.FluffyFoxStatusSettings.get(STORAGE_KEY).then(applySavedAppearance).then(applyAppearance).catch(error => console.warn("Could not load appearance settings:", error));
 })();
 </script>
 
@@ -1352,7 +1372,7 @@
 
 
     const STORAGE_KEY =
-        "fluffy-fox-status-background";
+        "background";
 
 
     /*
@@ -1588,32 +1608,9 @@
 
         document.body.style.setProperty(
             "--fox-background-image",
-            `url("${backgroundPath}")`
+            `url("${backgroundPath}?v=0.3.8")`
         );
 
-
-        try {
-
-            localStorage.setItem(
-                STORAGE_KEY,
-                filename
-            );
-
-        }
-
-        catch (
-            error
-        ) {
-
-            /*
-             * Some embedded environments
-             * may block localStorage.
-             *
-             * The background still works
-             * for the current session.
-             */
-
-        }
 
     }
 
@@ -1636,7 +1633,7 @@
      * =====================================================
      */
 
-    function detectBackgrounds() {
+    async function detectBackgrounds() {
 
         if (
             !backgroundSelect
@@ -1763,33 +1760,9 @@
         }
 
 
-        /*
-         * Restore previously selected
-         * background from localStorage.
-         */
-
-        let savedBackground =
+        const savedBackground =
+            await window.FluffyFoxStatusSettings.get(STORAGE_KEY) ||
             DEFAULT_BACKGROUND;
-
-
-        try {
-
-            savedBackground =
-                localStorage.getItem(
-                    STORAGE_KEY
-                ) ||
-                DEFAULT_BACKGROUND;
-
-        }
-
-        catch (
-            error
-        ) {
-
-            savedBackground =
-                DEFAULT_BACKGROUND;
-
-        }
 
 
         /*
@@ -1842,6 +1815,8 @@
                 setBackground(
                     backgroundSelect.value
                 );
+                window.FluffyFoxStatusSettings.put(STORAGE_KEY, backgroundSelect.value)
+                    .catch(error => console.warn("Could not save background setting:", error));
 
             }
         );
@@ -1854,7 +1829,11 @@
      * the page loads.
      */
 
-    detectBackgrounds();
+    detectBackgrounds().catch(error => {
+        console.warn("Could not load background setting:", error);
+        backgroundSelect.value = DEFAULT_BACKGROUND;
+        setBackground(DEFAULT_BACKGROUND);
+    });
 
 
 })();
@@ -1924,17 +1903,12 @@
     })();
 </script>
 
-<script
-    src="./dune-addon-bridge.js?v=0.3.7-bridge1"
-></script>
-
-
 <!-- =========================================================
      FLUFFY FOX STATUS
      ========================================================= -->
 
 <script
-    src="./addon.js?v=0.3.7-clarity1"
+    src="./addon.js?v=0.3.8-clarity1"
 ></script>
 
 

@@ -4,7 +4,7 @@
   "name": "Fluffy Fox Status",
   "description": "Hardware and system monitoring addon for Dune Docker Console.",
   "author": "SugarFluff WildHeart",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "type": "ui",
   "entry": {
     "navigation": "Fluffy Fox Status",
@@ -12,6 +12,7 @@
   },
   "permissions": {
     "server": ["status"],
-    "ops": ["read"]
+    "ops": ["read"],
+    "files": ["addon-data"]
   }
 }

@@ -137,6 +137,13 @@
 
                 try {
 
+                    /*
+                     * Addon frames are sandboxed with an opaque origin, so
+                     * their origin serializes as "null" and cannot be used
+                     * as a postMessage targetOrigin. The target is still the
+                     * exact parent window; responses are checked by source,
+                     * addon ID, and outstanding request ID below.
+                     */
                     window.parent.postMessage(
                         {
                             type: "dune-addon-request",
@@ -145,7 +152,7 @@
                             action,
                             payload
                         },
-                        window.location.origin
+                        "*"
                     );
 
                 } catch (error) {
@@ -173,19 +180,6 @@
             if (event.source !== window.parent) {
                 return;
             }
-
-            /*
-             * Only accept messages from the same
-             * Dune Console origin.
-             */
-
-            if (
-                event.origin !==
-                window.location.origin
-            ) {
-                return;
-            }
-
 
             const message =
                 event.data || {};

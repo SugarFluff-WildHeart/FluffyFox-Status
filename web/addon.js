@@ -29,8 +29,8 @@
      *   - load
      *   - uptime
      *
-     * Telemetry is kept in memory only.
-     * No hardware telemetry is written to localStorage.
+     * Telemetry is kept in memory only. UI preferences use
+     * addon-owned storage through the Dune bridge.
      *
      * =========================================================
      */

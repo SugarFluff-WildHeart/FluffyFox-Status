@@ -5,7 +5,7 @@ Addons run inside an iframe. They call back into Dune Docker Console through the
 Use it like this:
 
 ```js
-const result = await window.DuneAddon.request("leadership.players.list");
+const result = await window.DuneAddon.request("server.hardware.status");
 ```
 
 ## Available Actions
@@ -13,10 +13,13 @@ const result = await window.DuneAddon.request("leadership.players.list");
 | Action | Required permission | Purpose |
 | --- | --- | --- |
 | `leadership.players.list` | `players:read` | Read player summary data exposed by the console. |
+| `server.hardware.status` | `server:status` | Read-only host hardware telemetry. |
+| `ops.health.containers` | `ops:read` | Read container health snapshots. |
+| `addon.storage.get`, `.put`, `.list`, `.delete` | `files:addon-data` | Persistent JSON settings scoped to this addon. |
 | `database.query` | `database:read` | Run read-only SQL. |
 | `database.execute` | `database:write` | Run write SQL. The console creates a database backup first. |
 
-Keep bridge calls small and explicit. Ask only for the permissions your addon actually uses.
+Keep bridge calls small and explicit. Ask only for the permissions your addon actually uses. Addon pages run in a sandbox without browser storage or direct Console REST access. Use addon storage for persistent preferences and the bridge for supported data.
 
 ## Local Development
 
