@@ -75,15 +75,6 @@
             0.10
         );
 
-    /*
-     * Background is controlled by
-     * the Background selector in index.html.
-     */
-    --fox-background-image:
-        url(
-            "./bg/FluffyFoxStatusMain.png"
-        );
-
     --fox-ui-blur:
         2px;
 
@@ -161,10 +152,6 @@ body {
                 15,
                 0.12
             )
-        ),
-
-        var(
-            --fox-background-image
         );
 
     background-size:

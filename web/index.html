@@ -10,10 +10,10 @@
     >
 
     <title>Fluffy Fox Status</title>
-    <link rel="icon" type="image/png" href="./bg/FluffyFox%20Status.png?v=0.4.4-brand1">
+    <link rel="icon" type="image/png" href="./bg/FluffyFox%20Status.png?v=0.4.5-brand1">
 
-    <link rel="stylesheet" href="./addon.css?v=0.4.4-brand1">
-    <script src="./dune-addon-bridge.js?v=0.4.4-bridge2"></script>
+    <link rel="stylesheet" href="./addon.css?v=0.4.5-brand1">
+    <script src="./dune-addon-bridge.js?v=0.4.5-bridge2"></script>
     <script>
         window.FluffyFoxStatusSettings = {
             async get(key) {
@@ -44,7 +44,7 @@
 
     <header>
 
-        <img class="brand-logo" src="./bg/FluffyFox%20Status.png?v=0.4.1-brand1" alt="Fluffy Fox Status">
+        <img class="brand-logo" src="./bg/FluffyFox%20Status.png?v=0.4.5-brand1" alt="Fluffy Fox Status">
 
         <div class="header-content">
 
@@ -1249,7 +1249,7 @@
 		</span>
 
         <span>
-            Dune Addon • v0.4.4
+            Dune Addon • v0.4.5
         </span>
 
     </footer>
@@ -1597,13 +1597,11 @@
 
         const backgroundPath =
             window.FluffyFoxBackgrounds?.[filename] ||
-            BACKGROUND_FOLDER + filename + "?v=0.4.4";
+            BACKGROUND_FOLDER + filename + "?v=0.4.5";
 
-
-        document.body.style.setProperty(
-            "--fox-background-image",
-            `url("${backgroundPath}")`
-        );
+        const overlay = "linear-gradient(rgba(10, 5, 15, 0.12), rgba(10, 5, 15, 0.12))";
+        document.body.style.backgroundImage =
+            `${overlay}, url("${backgroundPath}")`;
 
 
     }
@@ -1902,7 +1900,7 @@
      ========================================================= -->
 
 <script
-    src="./addon.js?v=0.4.4-clarity1"
+    src="./addon.js?v=0.4.5-clarity1"
 ></script>
 
 
